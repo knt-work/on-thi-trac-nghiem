@@ -15,6 +15,7 @@ Truy cập `http://localhost:8080`. Khi đổi địa chỉ truy cập hoặc tr
 - **Theo thứ tự:** câu 1–300.
 - **Ngẫu nhiên:** xáo trộn cả 300 câu, mỗi câu xuất hiện một lần trong lượt.
 - **Theo miền:** nhập hai đầu mút, ví dụ 40–80 (41 câu), xáo trộn trong miền.
+- **Switch “Xáo trộn”:** mặc định tắt. Khi bật, đổi vị trí các đáp án A/B/C/D trong cả ba chế độ. Thứ tự đáp án được lưu trong lượt ôn, giữ nguyên khi quay lại câu hoặc tải lại trang. Tiến độ của hai trạng thái bật/tắt được lưu riêng; bật/tắt không xóa lượt đang có.
 - Chọn A/B/C/D để hiện ngay đáp án đúng. Câu trả lời được khóa sau khi chọn.
 - Hiện số câu đúng trên tổng số câu, số đã trả lời, số sai và độ chính xác.
 - Có thể quay lại câu đã làm để xem, không thay đổi đáp án.
@@ -43,7 +44,7 @@ PDF gốc chia thành 3 nhóm và đánh lại số câu trong từng nhóm. Web
 | 171–242 | Di tích, văn hóa, vùng đất và con người | 1–72 |
 | 243–300 | Thành tựu, địa giới hành chính và Đại hội Đảng bộ | 1–58 |
 
-Mỗi câu giữ thông tin nhóm, số câu gốc và số trang PDF. Đáp án A/B/C/D lấy từ tài liệu, không xáo trộn phương án.
+Mỗi câu giữ thông tin nhóm, số câu gốc và số trang PDF. Nội dung câu hỏi và đáp án lấy từ tài liệu. Khi bật “Xáo trộn”, chữ cái đáp án đúng và bài làm được hiển thị theo vị trí mới, chấm điểm theo nội dung gốc.
 
 Để trích xuất lại khi thay PDF, đặt bản PDF gốc tên `BỘ CÂU HỎI TRẮC NGHIỆM.pdf` trong thư mục dự án trên máy, cài `pdfplumber`, `pypdf` rồi chạy:
 

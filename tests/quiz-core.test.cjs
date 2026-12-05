@@ -74,3 +74,76 @@ test('new round clears score and session keys isolate each mode and range', () =
   assert.equal(core.stats(reset,bank).answered,0);
   assert.equal(core.stats(s,bank).answered,1);
 });
+
+test('answer shuffling defaults off and legacy saved progress remains valid', () => {
+  const session = core.createSession({mode:'ordered'},300);
+  assert.equal(session.config.shuffleAnswers,false);
+  assert.equal(core.key(session.config),'ordered');
+  assert.deepEqual(core.optionOrder(session,1),[0,1,2,3]);
+  assert.equal(session.optionOrders,undefined);
+  delete session.config.shuffleAnswers; // Session created before the switch existed.
+  core.answer(session,bank[0].answer);
+  assert.ok(core.validSession(session,300));
+  assert.equal(core.stats(session,bank).correct,1);
+});
+
+test('displayed choices map to correct content in all modes for every question', () => {
+  const before = JSON.stringify(bank);
+  for (const mode of ['ordered','random','range']) {
+    const config={mode,start:1,end:300,shuffleAnswers:true};
+    const session=core.createSession(config,300,null,()=>0);
+    assert.ok(core.key(config).endsWith(':shuffled'));
+    assert.notEqual(core.key(config),core.key({...config,shuffleAnswers:false}));
+    for(let cursor=0;cursor<session.order.length;cursor++) {
+      session.cursor=cursor;
+      const id=session.order[cursor];
+      const order=core.optionOrder(session,id);
+      assert.deepEqual([...order].sort(),[0,1,2,3]);
+      assert.notDeepEqual(order,[0,1,2,3]);
+      const correctPosition=order.indexOf(bank[id-1].answer);
+      assert.ok(core.answerAtPosition(session,correctPosition));
+      assert.equal(session.answers[id],bank[id-1].answer);
+      assert.equal(core.answerAtPosition(session,(correctPosition+1)%4),false);
+    }
+    assert.deepEqual(core.stats(session,bank),{correct:300,answered:300,wrong:0,total:300});
+    assert.ok(core.validSession(session,300));
+  }
+  assert.equal(JSON.stringify(bank),before);
+});
+
+test('shuffled wrong answer, positions and score survive serialization and restart', () => {
+  const session=core.createSession({mode:'range',start:1,end:2,shuffleAnswers:true},300,null,()=>0);
+  const id=session.order[0];
+  const order=[...core.optionOrder(session,id)];
+  const correctPosition=order.indexOf(bank[id-1].answer);
+  assert.ok(core.answerAtPosition(session,(correctPosition+1)%4));
+  const restored=JSON.parse(JSON.stringify(session));
+  assert.ok(core.validSession(restored,300));
+  assert.deepEqual(core.optionOrder(restored,id),order);
+  assert.deepEqual(core.stats(restored,bank),{correct:0,answered:1,wrong:1,total:2});
+  for(const invalid of [-1,4,1.5,NaN]) assert.equal(core.answerAtPosition(restored,invalid),false);
+  const reset=core.createSession(restored.config,300);
+  assert.equal(reset.config.shuffleAnswers,true);
+  assert.ok(core.validSession(reset,300));
+  assert.equal(core.stats(reset,bank).answered,0);
+});
+
+test('restoration rejects missing or corrupt answer permutations', () => {
+  const make=()=>core.createSession({mode:'range',start:40,end:41,shuffleAnswers:true},300);
+  const mutations=[s=>delete s.optionOrders,s=>delete s.optionOrders[40],
+    s=>s.optionOrders[40]=[0,0,2,3],s=>s.optionOrders[40]=[0,1,2,4],
+    s=>s.optionOrders[40]=[0,1,2],s=>s.optionOrders[99]=[0,1,2,3],s=>s.config.shuffleAnswers='true'];
+  for(const mutate of mutations){const s=make();mutate(s);assert.equal(core.validSession(s,300),false);}
+});
+
+test('aggregate choices keep their meaning when moved above other choices', () => {
+  for(const id of [212,217,290]) {
+    const q=bank[id-1];
+    const index=q.options.findIndex(text=>text.includes('đáp án trên'));
+    assert.ok(index>=0);
+    const original=q.options[index];
+    assert.equal(core.optionText({config:{shuffleAnswers:false}},q,index),original);
+    assert.equal(core.optionText({config:{shuffleAnswers:true}},q,index),original.replace('trên','còn lại'));
+    assert.equal(q.options[index],original);
+  }
+});

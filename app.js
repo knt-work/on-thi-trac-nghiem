@@ -8,7 +8,7 @@
   const STORAGE_KEY = 'ca-mau-quiz:v1';
   const letters = 'ABCD';
   const names = { ordered: 'Ôn theo thứ tự', random: 'Ôn ngẫu nhiên', range: 'Ôn theo miền' };
-  let state = { version: 1, settings: { mode: 'ordered', start: 1, end: 40 }, sessions: {}, active: null, view: 'home' };
+  let state = { version: 1, settings: { mode: 'ordered', start: 1, end: 40, shuffleAnswers: false }, sessions: {}, active: null, view: 'home' };
   let reviewFilter = 'wrong';
   let pendingRestart = null;
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -25,7 +25,7 @@
       if (saved.settings && ['ordered', 'random', 'range'].includes(saved.settings.mode)) {
         try {
           core.pool({ mode: 'range', start: saved.settings.start, end: saved.settings.end }, bank.length);
-          state.settings = saved.settings;
+          state.settings = { ...saved.settings, shuffleAnswers: saved.settings.shuffleAnswers === true };
         } catch { /* Retain default settings. */ }
       }
       for (const [key, session] of Object.entries(saved.sessions)) {
@@ -50,10 +50,11 @@
   }
   function configFromForm() {
     const mode = main.querySelector('input[name="mode"]:checked').value;
-    return { mode, start: Number(main.querySelector('#range-start').value), end: Number(main.querySelector('#range-end').value) };
+    return { mode, start: Number(main.querySelector('#range-start').value), end: Number(main.querySelector('#range-end').value), shuffleAnswers: main.querySelector('#shuffle-answers').checked };
   }
   function label(session) {
-    return session.config.mode === 'range' ? `Câu ${session.config.start}–${session.config.end} · Ngẫu nhiên` : `Câu 1–${bank.length} · ${session.config.mode === 'ordered' ? 'Theo thứ tự' : 'Ngẫu nhiên'}`;
+    const base = session.config.mode === 'range' ? `Câu ${session.config.start}–${session.config.end} · Ngẫu nhiên` : `Câu 1–${bank.length} · ${session.config.mode === 'ordered' ? 'Theo thứ tự' : 'Ngẫu nhiên'}`;
+    return base + (session.config.shuffleAnswers ? ' · Xáo trộn đáp án' : '');
   }
   function progress(percent) {
     return `<div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${percent}%"></div></div>`;
@@ -75,13 +76,14 @@
               <div class="range-inputs"><label for="range-start">Từ câu<input type="number" id="range-start" min="1" max="300" step="1" required inputmode="numeric" value="${setting.start}"></label><label for="range-end">Đến câu<input type="number" id="range-end" min="1" max="300" step="1" required inputmode="numeric" value="${setting.end}"></label></div>
               <p class="range-hint">Bao gồm cả hai đầu. Câu hỏi trong miền được xáo trộn và không lặp trong một lượt.</p>
             </div>
+            <label class="shuffle-setting" for="shuffle-answers"><span><strong>Xáo trộn</strong><small id="shuffle-description">Đổi vị trí đáp án A/B/C/D cho mọi chế độ.</small></span><span class="switch-control"><input type="checkbox" role="switch" id="shuffle-answers" aria-label="Xáo trộn" aria-describedby="shuffle-description" ${setting.shuffleAnswers ? 'checked' : ''}><span class="switch-track" aria-hidden="true"></span></span></label>
             <p id="range-error" class="field-error" role="alert" hidden></p>
             <div id="resume-summary"></div>
             <div class="start-row"><p>Chọn đáp án để biết đúng/sai ngay.<br>Tiến độ được tự động lưu.</p><button type="submit" class="button primary" id="start-button">Bắt đầu ôn tập</button></div>
           </form>
         </section>
         <aside class="aside-stack"><section class="panel topic-panel"><h2>Nội dung ôn tập</h2><div class="topic-row"><span>1–170</span><p>Lịch sử Đảng bộ và nhân vật lịch sử</p></div><div class="topic-row"><span>171–242</span><p>Di tích, văn hóa, vùng đất và con người</p></div><div class="topic-row"><span>243–300</span><p>Thành tựu, địa giới hành chính và Đại hội Đảng bộ</p></div><p class="topic-note">Câu hỏi được đánh số liên tục 1–300 theo thứ tự trong tài liệu.</p></section>
-          <section class="panel source-note"><h3>Học theo tài liệu gốc</h3><p>Giữ nguyên phương án A/B/C/D và đáp án trong bộ câu hỏi. Mỗi câu có nhóm, số câu gốc và số trang để đối chiếu với tài liệu của bạn.</p></section>
+          <section class="panel source-note"><h3>Học theo tài liệu gốc</h3><p>Giữ nguyên nội dung câu hỏi và đáp án. Mỗi câu có nhóm, số câu gốc và số trang để đối chiếu với tài liệu của bạn.</p></section>
         </aside>
       </div>`;
     const form = main.querySelector('#mode-form');
@@ -115,7 +117,7 @@
     updateResume();
   }
   function rememberSettings(config) {
-    const setting = { ...state.settings, mode: config.mode };
+    const setting = { ...state.settings, mode: config.mode, shuffleAnswers: config.shuffleAnswers };
     try {
       core.pool({ ...config, mode: 'range' }, bank.length);
       setting.start = config.start;
@@ -154,10 +156,10 @@
     main.innerHTML = `${top(session)}<div class="mobile-progress" aria-label="Điểm và tiến độ"><strong>Đúng ${s.correct}/${s.total}</strong><span>Đã làm ${s.answered}/${s.total}</span></div><div class="workspace-layout"><section class="panel question-card" aria-labelledby="question-title">
       <div class="question-meta"><span class="tag">Câu ${q.id}</span><span>Vị trí ${session.cursor + 1} / ${s.total}</span></div>
       <h1 class="question-title" id="question-title" tabindex="-1">${escape(q.text)}</h1>
-      <div class="options" role="group" aria-label="Chọn đáp án">${q.options.map((option, i) => {
+      <div class="options" role="group" aria-label="Chọn đáp án">${core.optionOrder(session, q.id).map((i, position) => {
         const correct = answered && i === q.answer;
         const wrong = answered && choice === i && i !== q.answer;
-        return `<button class="option ${correct ? 'correct' : ''} ${wrong ? 'wrong' : ''}" data-answer="${i}" ${answered ? 'disabled' : ''}><span class="option-letter">${letters[i]}</span><span>${escape(option)}</span>${correct ? '<span class="option-label">Đáp án đúng</span>' : wrong ? '<span class="option-label">Bạn đã chọn</span>' : ''}</button>`;
+        return `<button class="option ${correct ? 'correct' : ''} ${wrong ? 'wrong' : ''}" data-answer="${position}" ${answered ? 'disabled' : ''}><span class="option-letter">${letters[position]}</span><span>${escape(core.optionText(session, q, i))}</span>${correct ? '<span class="option-label">Đáp án đúng</span>' : wrong ? '<span class="option-label">Bạn đã chọn</span>' : ''}</button>`;
       }).join('')}</div>
       <div id="feedback" role="status" aria-live="polite" aria-atomic="true">${answered ? feedback(q, choice) : ''}</div>
       <p class="source-ref">${sourceRef(q)}</p>
@@ -179,10 +181,13 @@
   }
   function feedback(q, choice) {
     const correct = choice === q.answer;
-    return `<div class="answer-feedback ${correct ? '' : 'incorrect'}"><strong>${correct ? 'Chính xác!' : `Chưa đúng. Bạn đã chọn ${letters[choice]}.`}</strong><p>Đáp án đúng: <b>${letters[q.answer]}.</b> ${escape(q.options[q.answer])}</p></div>`;
+    return `<div class="answer-feedback ${correct ? '' : 'incorrect'}"><strong>${correct ? 'Chính xác!' : `Chưa đúng. Bạn đã chọn ${optionLetter(q, choice)}.`}</strong><p>Đáp án đúng: <b>${optionLetter(q, q.answer)}.</b> ${escape(core.optionText(current(), q, q.answer))}</p></div>`;
+  }
+  function optionLetter(q, originalIndex) {
+    return letters[core.optionOrder(current(), q.id).indexOf(originalIndex)];
   }
   function choose(choice) {
-    if (!core.answer(current(), choice)) return;
+    if (!core.answerAtPosition(current(), choice)) return;
     save();
     quiz(false);
     main.querySelector('#next').focus({ preventScroll: true });
@@ -215,7 +220,7 @@
         const q = bank[id - 1];
         const choice = session.answers[id];
         const wrong = choice !== q.answer;
-        return `<details class="review-item ${wrong ? 'is-wrong' : ''}"><summary><span>CÂU ${q.id} · ${wrong ? 'CHƯA ĐÚNG' : 'CHÍNH XÁC'}</span>${escape(q.text)}</summary>${wrong ? `<p class="review-choice">Bạn chọn: <b>${letters[choice]}.</b> ${escape(q.options[choice])}</p>` : ''}<p class="review-answer">Đáp án đúng: <b>${letters[q.answer]}.</b> ${escape(q.options[q.answer])}</p><p class="source-ref">${sourceRef(q)}</p></details>`;
+        return `<details class="review-item ${wrong ? 'is-wrong' : ''}"><summary><span>CÂU ${q.id} · ${wrong ? 'CHƯA ĐÚNG' : 'CHÍNH XÁC'}</span>${escape(q.text)}</summary>${wrong ? `<p class="review-choice">Bạn chọn: <b>${optionLetter(q, choice)}.</b> ${escape(core.optionText(session, q, choice))}</p>` : ''}<p class="review-answer">Đáp án đúng: <b>${optionLetter(q, q.answer)}.</b> ${escape(core.optionText(session, q, q.answer))}</p><p class="source-ref">${sourceRef(q)}</p></details>`;
       }).join('') : '<div class="empty-review">Không có câu sai trong lượt ôn này. Rất tốt!</div>'}</div></section>`;
     main.querySelector('#go-home').onclick = goHome;
     main.querySelector('#result-home').onclick = goHome;
