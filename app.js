@@ -61,9 +61,8 @@
   function home() {
     const setting = state.settings;
     main.innerHTML = `
-      <section class="intro"><span class="eyebrow">BỘ CÂU HỎI TRẮC NGHIỆM · CÀ MAU</span><h1>Mỗi câu hỏi,<br>một bước <em>vững vàng hơn.</em></h1><p>Ôn tập 300 câu hỏi về lịch sử, văn hóa và con người Cà Mau. Chọn cách học phù hợp và bắt đầu từ đây.</p></section>
       <div class="home-layout">
-        <section class="panel"><div class="section-heading"><h2>Hôm nay, bạn muốn ôn thế nào?</h2></div>
+        <section class="panel"><div class="section-heading"><h1>Chọn chế độ ôn tập</h1></div>
           <form id="mode-form" novalidate>
             <div class="mode-list" role="radiogroup" aria-label="Chế độ ôn tập">
               ${[
@@ -81,7 +80,7 @@
             <div class="start-row"><p>Chọn đáp án để biết đúng/sai ngay.<br>Tiến độ được tự động lưu.</p><button type="submit" class="button primary" id="start-button">Bắt đầu ôn tập</button></div>
           </form>
         </section>
-        <aside class="aside-stack"><section class="panel topic-panel"><span class="eyebrow">BẠN SẼ ÔN NHỮNG GÌ?</span><h2>Hiểu quê hương.<br>Nhớ những dấu mốc.</h2><div class="topic-row"><span>1–170</span><p>Lịch sử Đảng bộ và nhân vật lịch sử</p></div><div class="topic-row"><span>171–242</span><p>Di tích, văn hóa, vùng đất và con người</p></div><div class="topic-row"><span>243–300</span><p>Thành tựu, địa giới hành chính và Đại hội Đảng bộ</p></div><p class="topic-note">Câu hỏi được đánh số liên tục 1–300 theo thứ tự trong tài liệu.</p></section>
+        <aside class="aside-stack"><section class="panel topic-panel"><h2>Nội dung ôn tập</h2><div class="topic-row"><span>1–170</span><p>Lịch sử Đảng bộ và nhân vật lịch sử</p></div><div class="topic-row"><span>171–242</span><p>Di tích, văn hóa, vùng đất và con người</p></div><div class="topic-row"><span>243–300</span><p>Thành tựu, địa giới hành chính và Đại hội Đảng bộ</p></div><p class="topic-note">Câu hỏi được đánh số liên tục 1–300 theo thứ tự trong tài liệu.</p></section>
           <section class="panel source-note"><h3>Học theo tài liệu gốc</h3><p>Giữ nguyên phương án A/B/C/D và đáp án trong bộ câu hỏi. Mỗi câu có nhóm, số câu gốc và số trang để đối chiếu với tài liệu của bạn.</p></section>
         </aside>
       </div>`;

@@ -1,4 +1,4 @@
-# Ôn thi Cà Mau
+# Ôn tập trắc nghiệm
 
 Trang web tĩnh bằng HTML, CSS và JavaScript, chứa 300 câu trắc nghiệm từ **BỘ CÂU HỎI TRẮC NGHIỆM.pdf**. Không cần cài thư viện hay build để sử dụng.
 
