@@ -17,6 +17,7 @@ Truy cập `http://localhost:8080`. Khi đổi địa chỉ truy cập hoặc tr
 - **Theo miền:** nhập hai đầu mút, ví dụ 40–80 (41 câu), xáo trộn trong miền.
 - **Switch “Xáo trộn”:** mặc định tắt. Khi bật, đổi vị trí các đáp án A/B/C/D trong cả ba chế độ. Thứ tự đáp án được lưu trong lượt ôn, giữ nguyên khi quay lại câu hoặc tải lại trang. Tiến độ của hai trạng thái bật/tắt được lưu riêng; bật/tắt không xóa lượt đang có.
 - Chọn A/B/C/D để hiện ngay đáp án đúng. Câu trả lời được khóa sau khi chọn.
+- Mỗi lần chọn sai, giám thị hoạt hình xuất hiện cùng lời nhắn “Cố lên Má Hương” trong 3 giây. Không phát lại khi xem câu cũ hoặc tải lại trang; nhân vật không chặn thao tác làm bài.
 - Hiện số câu đúng trên tổng số câu, số đã trả lời, số sai và độ chính xác.
 - Có thể quay lại câu đã làm để xem, không thay đổi đáp án.
 - Hết lượt sẽ hiện kết quả và danh sách xem lại câu sai hoặc tất cả câu.

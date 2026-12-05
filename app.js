@@ -5,12 +5,14 @@
   const core = globalThis.QuizCore;
   const main = document.querySelector('#main');
   const dialog = document.querySelector('#restart-dialog');
+  const encouragement = document.querySelector('#encouragement');
   const STORAGE_KEY = 'ca-mau-quiz:v1';
   const letters = 'ABCD';
   const names = { ordered: 'Ôn theo thứ tự', random: 'Ôn ngẫu nhiên', range: 'Ôn theo miền' };
   let state = { version: 1, settings: { mode: 'ordered', start: 1, end: 40, shuffleAnswers: false }, sessions: {}, active: null, view: 'home' };
   let reviewFilter = 'wrong';
   let pendingRestart = null;
+  let encouragementTimer = null;
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   const hasAnswer = (session, id) => Object.hasOwn(session.answers, id);
   const current = () => state.sessions[state.active];
@@ -187,10 +189,26 @@
     return letters[core.optionOrder(current(), q.id).indexOf(originalIndex)];
   }
   function choose(choice) {
-    if (!core.answerAtPosition(current(), choice)) return;
+    const session = current();
+    const question = bank[session.order[session.cursor] - 1];
+    if (!core.answerAtPosition(session, choice)) return;
+    const incorrect = session.answers[question.id] !== question.answer;
     save();
     quiz(false);
+    if (incorrect) showEncouragement();
     main.querySelector('#next').focus({ preventScroll: true });
+  }
+  function showEncouragement() {
+    hideEncouragement();
+    // Flush the hidden state so a new wrong answer restarts the entrance animation.
+    void encouragement.offsetWidth;
+    encouragement.hidden = false;
+    encouragementTimer = setTimeout(hideEncouragement, 3000);
+  }
+  function hideEncouragement() {
+    clearTimeout(encouragementTimer);
+    encouragementTimer = null;
+    encouragement.hidden = true;
   }
   function move(position) {
     const session = current();
@@ -241,6 +259,7 @@
     pendingRestart = null;
   });
   function restart() {
+    hideEncouragement();
     const session = current();
     const last = session.order[session.cursor];
     state.sessions[state.active] = core.createSession(session.config, bank.length, last);
@@ -254,6 +273,7 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function goHome() {
+    hideEncouragement();
     state.view = 'home';
     save();
     render(true);

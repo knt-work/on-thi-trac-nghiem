@@ -7,10 +7,11 @@
   <meta name="description" content="Ôn tập trắc nghiệm với 300 câu hỏi. Chấm đáp án ngay, ôn theo thứ tự hoặc ngẫu nhiên và tự lưu tiến độ.">
   <title>Ôn tập trắc nghiệm</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="preload" as="image" href="assets/proctor-encouragement.png">
+  <link rel="stylesheet" href="styles.css?v=4">
   <script src="questions.js" defer></script>
   <script src="quiz-core.js?v=3" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Đến nội dung chính</a>
@@ -21,6 +22,10 @@
   <p id="storage-warning" class="storage-warning" role="status" hidden>Trình duyệt đang chặn lưu dữ liệu. Bạn vẫn có thể ôn, nhưng tiến độ sẽ mất khi đóng trang.</p>
   <main id="main" tabindex="-1"></main>
   <footer class="site-footer"><span id="save-status">Tiến độ lưu trên trình duyệt này</span></footer>
+  <aside class="encouragement" id="encouragement" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <p>Cố lên Má Hương</p>
+    <img src="assets/proctor-encouragement.png" alt="" decoding="async" width="1199" height="1312">
+  </aside>
   <dialog id="restart-dialog" aria-labelledby="dialog-title">
     <form method="dialog">
       <span class="eyebrow">BẮT ĐẦU LẠI</span>
